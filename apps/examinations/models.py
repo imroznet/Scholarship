@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 from apps.core.models import TimeStampedModel
@@ -26,6 +27,17 @@ class Examination(TimeStampedModel):
     venue = models.CharField(max_length=255)
     instructions = models.TextField(blank=True)
     total_marks = models.PositiveIntegerField(default=100)
+    top_percentage = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+        help_text="শীর্ষ কত শতাংশ শিক্ষার্থী বৃত্তির জন্য বিবেচিত হবে।",
+    )
+    top_count = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        help_text="শীর্ষ কতজন শিক্ষার্থী বৃত্তির জন্য বিবেচিত হবে। দুটোই দিলে সংখ্যাটি প্রাধান্য পাবে।",
+    )
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.DRAFT)
 
     class Meta:

@@ -32,6 +32,9 @@
     <div><dt class="text-slate-500">প্রতিষ্ঠান</dt><dd>{{ student.institute.name_bn }}</dd></div>
     <div><dt class="text-slate-500">বিভাগ</dt><dd>{{ student.category_name_bn }}</dd></div>
     <div><dt class="text-slate-500">শ্রেণি</dt><dd>{{ student.academic_class.name_bn }}</dd></div>
+    {% for label, value in student.custom_field_values %}
+      <div><dt class="text-slate-500">{{ label }}</dt><dd>{{ value }}</dd></div>
+    {% endfor %}
   </dl>
   <p class="no-print mt-6"><button class="btn-primary" type="button" onclick="window.print()">প্রিন্ট</button></p>
 </body>

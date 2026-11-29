@@ -1,0 +1,67 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<h1 class="text-2xl font-bold text-pine-900">{{ page_title }}</h1>
+<p class="mt-2 text-sm text-slate-600">কোন ঘর আবশ্যক হবে তা এখান থেকে ঠিক করুন। নাম (বাংলা), শিক্ষা প্রতিষ্ঠান ও শ্রেণি সবসময় আবশ্যক থাকে। ছবি আবশ্যক করলে নিবন্ধনের সময় ছবি ছাড়া সংরক্ষণ হবে না।</p>
+
+<section class="card mt-6 max-w-3xl">
+  <h2 class="font-semibold text-pine-900">আবশ্যক ঘর</h2>
+  <form method="post" class="mt-4 space-y-3">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="requirements">
+    {% for field in requirement_form %}
+      <label class="flex items-center gap-2 text-sm">
+        {{ field }} {{ field.label }}
+        {% if field.help_text %}<span class="text-slate-500">{{ field.help_text }}</span>{% endif %}
+      </label>
+    {% endfor %}
+    <button class="btn-primary" type="submit">সংরক্ষণ</button>
+  </form>
+</section>
+
+<section class="card mt-6 max-w-3xl">
+  <h2 class="font-semibold text-pine-900">নতুন ঘর যোগ করুন</h2>
+  <form method="post" class="mt-4 space-y-4">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="custom_create">
+    {% for field in custom_form %}
+      {% include "dashboard/includes/field.html" with field=field %}
+    {% endfor %}
+    <button class="btn-primary" type="submit">ঘর যোগ করুন</button>
+  </form>
+</section>
+
+<section class="card mt-6 max-w-3xl">
+  <h2 class="font-semibold text-pine-900">যোগ করা ঘর</h2>
+  {% if custom_fields %}
+    <ul class="mt-4 space-y-3 text-sm">
+      {% for field in custom_fields %}
+        <li class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <span>
+            <span class="font-semibold">{{ field.label_bn }}</span>
+            {% if field.label_en %}<span class="font-latin text-slate-600">({{ field.label_en }})</span>{% endif %}
+            · {{ field.get_field_type_display }}
+            · {% if field.is_required %}আবশ্যক{% else %}ঐচ্ছিক{% endif %}
+            · {% if field.is_active %}সক্রিয়{% else %}নিষ্ক্রিয়{% endif %}
+          </span>
+          <span class="flex gap-2">
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="custom_toggle">
+              <input type="hidden" name="field_id" value="{{ field.pk }}">
+              <button class="btn-secondary" type="submit">{% if field.is_active %}নিষ্ক্রিয় করুন{% else %}সক্রিয় করুন{% endif %}</button>
+            </form>
+            <form method="post" onsubmit="return confirm('এই ঘরটি মুছে ফেলবেন?');">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="custom_delete">
+              <input type="hidden" name="field_id" value="{{ field.pk }}">
+              <button class="btn-danger" type="submit">মুছুন</button>
+            </form>
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="mt-4 text-sm text-slate-600">এখনো কোনো ঘর যোগ করা হয়নি।</p>
+  {% endif %}
+</section>
+{% endblock %}

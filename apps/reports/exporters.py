@@ -5,6 +5,7 @@ from django.http import HttpResponse
 from openpyxl import Workbook
 from openpyxl.styles import Font
 
+from apps.students.models import CustomStudentField
 from apps.verification.statuses import VerificationStatus
 
 EXPORT_LIMIT = 5000
@@ -59,11 +60,16 @@ def sanitize_spreadsheet(value):
 
 def student_columns(user):
     if user.is_super_admin:
-        return OPERATOR_COLUMNS + ADMIN_EXTRA_COLUMNS
+        columns = list(OPERATOR_COLUMNS + ADMIN_EXTRA_COLUMNS)
+        for field in CustomStudentField.objects.filter(is_active=True):
+            columns.append((field.form_field_name, field.label_bn))
+        return columns
     return list(OPERATOR_COLUMNS)
 
 
 def _student_value(student, key):
+    if key.startswith("custom_"):
+        return (student.custom_data or {}).get(key.split("_", 1)[1], "")
     if key == "institute":
         return student.institute.name_bn
     if key == "academic_class":

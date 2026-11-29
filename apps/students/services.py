@@ -11,7 +11,7 @@ from django.utils import timezone
 from apps.academics.models import ClassRegistrationSetting
 from apps.audit.services import log_action
 from apps.sessions.models import ScholarshipSession
-from apps.students.models import Student, StudentSequence
+from apps.students.models import CustomStudentField, Student, StudentSequence
 from apps.verification.models import VerificationHistory
 from apps.verification.statuses import VerificationStatus
 
@@ -85,7 +85,7 @@ def find_duplicate_warnings(*, name_bn, name_en, date_of_birth, mobile, father_m
     if exclude_pk:
         queryset = queryset.exclude(pk=exclude_pk)
     warnings = []
-    if queryset.filter(name_bn=name_bn, date_of_birth=date_of_birth).exists():
+    if name_bn and date_of_birth and queryset.filter(name_bn=name_bn, date_of_birth=date_of_birth).exists():
         warnings.append("একই নাম ও জন্ম তারিখের শিক্ষার্থী আগে থেকে আছে।")
     if mobile and queryset.filter(mobile=mobile).exists():
         warnings.append("একই মোবাইল নম্বর অন্য শিক্ষার্থীর সাথে মিলেছে।")
@@ -141,17 +141,18 @@ def _register_student(*, actor, photo, cleaned, request):
         scholarship_session=session,
         student_id=allocate_student_id(session),
         name_bn=cleaned["name_bn"].strip(),
-        name_en=cleaned["name_en"].strip(),
-        date_of_birth=cleaned["date_of_birth"],
-        mobile=cleaned["mobile"].strip(),
+        name_en=(cleaned.get("name_en") or "").strip(),
+        date_of_birth=cleaned.get("date_of_birth"),
+        mobile=(cleaned.get("mobile") or "").strip(),
         father_name=(cleaned.get("father_name") or "").strip(),
         father_mobile=(cleaned.get("father_mobile") or "").strip(),
         mother_name=(cleaned.get("mother_name") or "").strip(),
         mother_mobile=(cleaned.get("mother_mobile") or "").strip(),
-        village=cleaned["village"].strip(),
-        post_office=cleaned["post_office"].strip(),
-        upazila=cleaned["upazila"].strip(),
-        district=cleaned["district"].strip(),
+        village=(cleaned.get("village") or "").strip(),
+        post_office=(cleaned.get("post_office") or "").strip(),
+        upazila=(cleaned.get("upazila") or "").strip(),
+        district=(cleaned.get("district") or "").strip(),
+        custom_data=cleaned.get("custom_data") or {},
         institute=institute,
         category=institute.category,
         category_name_bn=institute.category.name_bn,
@@ -160,7 +161,8 @@ def _register_student(*, actor, photo, cleaned, request):
         registered_by=actor,
         is_active=True,
     )
-    student.photo.save(photo.name, photo, save=False)
+    if photo is not None:
+        student.photo.save(photo.name, photo, save=False)
     student.full_clean()
     student.save()
     VerificationHistory.objects.create(
@@ -191,17 +193,30 @@ def update_student(*, student, actor, cleaned, photo=None, request=None):
         if institute.pk != student.institute_id and not institute.is_active:
             raise ValidationError("নিষ্ক্রিয় প্রতিষ্ঠান নির্বাচন করা যাবে না।")
         student.name_bn = cleaned["name_bn"].strip()
-        student.name_en = cleaned["name_en"].strip()
-        student.date_of_birth = cleaned["date_of_birth"]
-        student.mobile = cleaned["mobile"].strip()
+        student.name_en = (cleaned.get("name_en") or "").strip()
+        student.date_of_birth = cleaned.get("date_of_birth")
+        student.mobile = (cleaned.get("mobile") or "").strip()
         student.father_name = (cleaned.get("father_name") or "").strip()
         student.father_mobile = (cleaned.get("father_mobile") or "").strip()
         student.mother_name = (cleaned.get("mother_name") or "").strip()
         student.mother_mobile = (cleaned.get("mother_mobile") or "").strip()
-        student.village = cleaned["village"].strip()
-        student.post_office = cleaned["post_office"].strip()
-        student.upazila = cleaned["upazila"].strip()
-        student.district = cleaned["district"].strip()
+        student.village = (cleaned.get("village") or "").strip()
+        student.post_office = (cleaned.get("post_office") or "").strip()
+        student.upazila = (cleaned.get("upazila") or "").strip()
+        student.district = (cleaned.get("district") or "").strip()
+        if "custom_data" in cleaned:
+            # The form only sends non-empty custom values, so an empty
+            # value for an active field means "clear it"; values for
+            # fields absent from the form are kept as they were.
+            new_custom = cleaned.get("custom_data") or {}
+            merged = dict(student.custom_data or {})
+            for custom_field in CustomStudentField.objects.filter(is_active=True):
+                key = str(custom_field.pk)
+                if key in new_custom:
+                    merged[key] = new_custom[key]
+                else:
+                    merged.pop(key, None)
+            student.custom_data = merged
         student.academic_class = academic_class
         if institute.pk != student.institute_id:
             student.institute = institute

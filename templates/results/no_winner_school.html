@@ -1,0 +1,43 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<h1 class="text-2xl font-bold text-pine-900">{{ institute.name_bn }} — বৃত্তি নির্বাচন</h1>
+{% if session %}
+  <p class="text-sm text-slate-600">সেশন: {{ session.name_bn }} · এই প্রতিষ্ঠানের কোনো শিক্ষার্থী এখনো কোনো শ্রেণিতে বিজয়ী হয়নি। নিচে থেকে শিক্ষার্থী বাছুন, বৃত্তির ধরন ঠিক করুন, তারপর নিশ্চিত করুন। বিজয়ী সংরক্ষণ হবে, প্রকাশিত হবে না — প্রকাশ আলাদাভাবে করতে হয়।</p>
+
+  {% if sections %}
+  <form method="post" class="mt-6">
+    {% csrf_token %}
+    {% for exam, rows in sections %}
+      <h2 class="mt-6 text-lg font-semibold text-pine-900">{{ exam.name_bn }} ({{ exam.academic_class.name_bn }})</h2>
+      <div class="table-wrap mt-3"><table class="data-table">
+        <thead><tr><th></th><th>সামগ্রিক র‍্যাঙ্ক</th><th>প্রতিষ্ঠান র‍্যাঙ্ক</th><th>আইডি</th><th>নাম</th><th>নম্বর</th></tr></thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td><input type="checkbox" name="student_ids" value="{{ row.result.student.pk }}"></td>
+              <td>{{ row.overall_rank }}</td>
+              <td>{{ row.school_rank }}</td>
+              <td class="font-latin">{{ row.result.student.student_id }}</td>
+              <td>{{ row.result.student.name_bn }}</td>
+              <td class="font-latin">{{ row.result.obtained_marks }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% endfor %}
+    <div class="card mt-6 max-w-3xl space-y-4">
+      {% for field in form %}
+        {% if field.name != "student_ids" %}
+          {% include "dashboard/includes/field.html" with field=field %}
+        {% endif %}
+      {% endfor %}
+      <button class="btn-primary" type="submit">নির্বাচিতদের বিজয়ী হিসেবে নিশ্চিত করুন</button>
+    </div>
+  </form>
+  {% else %}
+    <p class="mt-6 text-sm text-slate-600">এই প্রতিষ্ঠানের কোনো অনুমোদিত ফলাফল নেই।</p>
+  {% endif %}
+{% else %}
+  <p class="mt-4 text-sm text-red-700">কোনো সক্রিয় স্কলারশিপ সেশন নেই।</p>
+{% endif %}
+{% endblock %}

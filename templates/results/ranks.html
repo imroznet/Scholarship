@@ -1,0 +1,85 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<h1 class="text-2xl font-bold text-pine-900">{{ exam.name_bn }} — র‍্যাঙ্ক তালিকা</h1>
+<p class="text-sm text-slate-600">শ্রেণি: {{ exam.academic_class.name_bn }} · মোট নম্বর {{ exam.total_marks }} · অনুমোদিত ফলাফল থেকে র‍্যাঙ্ক করা হয়েছে। সমান নম্বরে একই র‍্যাঙ্ক।</p>
+
+<section class="card mt-6 max-w-3xl">
+  <h2 class="font-semibold text-pine-900">শীর্ষ সীমা</h2>
+  <form method="post" class="mt-4 space-y-4">
+    {% csrf_token %}
+    {% for field in form %}
+      {% include "dashboard/includes/field.html" with field=field %}
+    {% endfor %}
+    <button class="btn-primary" type="submit">সংরক্ষণ</button>
+  </form>
+  {% if cutoff is not None %}
+    <p class="mt-3 text-sm text-slate-600">শীর্ষ তালিকায় {{ cutoff }} জন।</p>
+  {% else %}
+    <p class="mt-3 text-sm text-slate-600">শীর্ষ সীমা নির্ধারণ করা হয়নি।</p>
+  {% endif %}
+</section>
+
+{% if top %}
+<section class="mt-6">
+  <h2 class="section-title">শীর্ষ তালিকা (সব প্রতিষ্ঠান)</h2>
+  <div class="table-wrap mt-4"><table class="data-table">
+    <thead><tr><th>র‍্যাঙ্ক</th><th>আইডি</th><th>নাম</th><th>প্রতিষ্ঠান</th><th>নম্বর</th></tr></thead>
+    <tbody>
+      {% for row in top %}
+        <tr>
+          <td>{{ row.overall_rank }}</td>
+          <td class="font-latin">{{ row.result.student.student_id }}</td>
+          <td>{{ row.result.student.name_bn }}</td>
+          <td>{{ row.result.student.institute.name_bn }}</td>
+          <td class="font-latin">{{ row.result.obtained_marks }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endif %}
+
+<section class="mt-6">
+  <h2 class="section-title">সামগ্রিক র‍্যাঙ্ক (সব প্রতিষ্ঠান)</h2>
+  <div class="table-wrap mt-4"><table class="data-table">
+    <thead><tr><th>র‍্যাঙ্ক</th><th>আইডি</th><th>নাম</th><th>প্রতিষ্ঠান</th><th>নম্বর</th><th>অবস্থা</th></tr></thead>
+    <tbody>
+      {% for row in ranked %}
+        <tr>
+          <td>{{ row.overall_rank }}</td>
+          <td class="font-latin">{{ row.result.student.student_id }}</td>
+          <td>{{ row.result.student.name_bn }}</td>
+          <td>{{ row.result.student.institute.name_bn }}</td>
+          <td class="font-latin">{{ row.result.obtained_marks }}</td>
+          <td>{{ row.result.get_status_display }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">এখনো কোনো অনুমোদিত ফলাফল নেই।</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+<section class="mt-6">
+  <h2 class="section-title">প্রতিষ্ঠানভিত্তিক র‍্যাঙ্ক</h2>
+  {% for institute, rows in by_school.items %}
+    <h3 class="mt-6 text-lg font-semibold text-pine-900">{{ institute.name_bn }}</h3>
+    <div class="table-wrap mt-3"><table class="data-table">
+      <thead><tr><th>প্রতিষ্ঠান র‍্যাঙ্ক</th><th>সামগ্রিক র‍্যাঙ্ক</th><th>আইডি</th><th>নাম</th><th>নম্বর</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.school_rank }}</td>
+            <td>{{ row.overall_rank }}</td>
+            <td class="font-latin">{{ row.result.student.student_id }}</td>
+            <td>{{ row.result.student.name_bn }}</td>
+            <td class="font-latin">{{ row.result.obtained_marks }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% empty %}
+    <p class="mt-3 text-sm text-slate-600">এখনো কোনো অনুমোদিত ফলাফল নেই।</p>
+  {% endfor %}
+</section>
+{% endblock %}

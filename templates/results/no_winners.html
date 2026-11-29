@@ -1,0 +1,23 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<h1 class="text-2xl font-bold text-pine-900">বৃত্তি না পাওয়া প্রতিষ্ঠান</h1>
+{% if session %}
+  <p class="text-sm text-slate-600">সেশন: {{ session.name_bn }} · যেসব প্রতিষ্ঠানের কোনো শিক্ষার্থী কোনো শ্রেণিতেই বিজয়ী হয়নি।</p>
+  <div class="table-wrap mt-6"><table class="data-table">
+    <thead><tr><th>প্রতিষ্ঠান</th><th>শিক্ষার্থী</th><th></th></tr></thead>
+    <tbody>
+      {% for institute, total in rows %}
+        <tr>
+          <td>{{ institute.name_bn }}</td>
+          <td>{{ total }}</td>
+          <td><a class="underline" href="{% url 'results:no_winner_school' institute.pk %}">শিক্ষার্থী দেখুন</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">সব প্রতিষ্ঠানের অন্তত একজন বিজয়ী আছে।</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+{% else %}
+  <p class="mt-4 text-sm text-red-700">কোনো সক্রিয় স্কলারশিপ সেশন নেই।</p>
+{% endif %}
+{% endblock %}

@@ -59,6 +59,25 @@ class LanguageToggleTests(ScholarshipTestCase):
         self.assertContains(page, "বাংলা বিবরণ")
         self.assertContains(page, "বাংলা নোটিশ")
 
+    def test_english_browser_still_gets_bangla_by_default(self):
+        # A first-time visitor whose browser prefers English must still get
+        # Bangla until they use the toggle (no language cookie set yet).
+        page = self.client.get(
+            reverse("public:home"), HTTP_ACCEPT_LANGUAGE="en-us,en;q=0.9"
+        )
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, 'lang="bn"')
+        self.assertContains(page, "প্রচ্ছদ")
+
+    def test_toggle_choice_beats_browser_language(self):
+        self.client.post(reverse("set_language"), {"language": "en", "next": "/"})
+        page = self.client.get(
+            reverse("public:home"), HTTP_ACCEPT_LANGUAGE="en-us,en;q=0.9"
+        )
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "Home")
+        self.assertNotContains(page, "প্রচ্ছদ")
+
     def test_filled_english_is_shown_in_english(self):
         self.set_branding(
             name_bn="কান্ট্রি গ্রুপ স্কলারশিপ",

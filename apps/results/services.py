@@ -246,7 +246,10 @@ def schools_without_winners(session):
         )
     )
     return (
-        Institute.objects.filter(students__scholarship_session=session)
+        Institute.objects.filter(
+            students__scholarship_session=session,
+            students__deleted_at__isnull=True,
+        )
         .exclude(pk__in=winner_institute_ids)
         .distinct()
         .order_by("name_bn")

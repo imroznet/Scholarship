@@ -21,6 +21,9 @@
   <p>শ্রেণি: {{ student.academic_class.name_bn }}</p>
   <p>সেশন: {{ student.scholarship_session.name_bn }}</p>
   <p>যাচাই: {{ student.get_verification_status_display }}</p>
+  {% for label, value in student.custom_field_values %}
+    <p>{{ label }}: {{ value }}</p>
+  {% endfor %}
 </div>
 <div class="no-print mt-4 flex flex-wrap gap-3">
   <a class="btn-secondary" href="{% url 'students:edit' student.pk %}">সম্পাদনা</a>

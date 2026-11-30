@@ -6,8 +6,8 @@ from django.utils import timezone
 
 from apps.academics.models import AcademicClass
 from apps.core.forms import BanglaFormMixin
-from apps.core.models import WebsiteSetting
 from apps.institutes.models import Institute
+from apps.students.models import CustomStudentField, StudentFieldSetting
 
 DOB_INPUT_FORMAT = "%d/%m/%Y"
 DEFAULT_UPAZILA = "সখিপুর"
@@ -94,9 +94,21 @@ class StudentForm(BanglaFormMixin, forms.Form):
         super().__init__(*args, **kwargs)
         self.fields["institute"].queryset = institutes
         self.fields["academic_class"].queryset = classes
-        required = WebsiteSetting.load().parent_fields_required
-        for name in ("father_name", "father_mobile", "mother_name", "mother_mobile"):
-            self.fields[name].required = required
+        requirements = StudentFieldSetting.requirements()
+        for name, field in self.fields.items():
+            if name in StudentFieldSetting.ALWAYS_REQUIRED:
+                field.required = True
+            elif name == "photo":
+                # The create view enforces the photo switch (stashed upload).
+                field.required = False
+            elif name in requirements:
+                field.required = requirements[name]
+        self.active_custom_fields = list(
+            CustomStudentField.objects.filter(is_active=True).order_by("display_order", "label_bn")
+        )
+        for custom in self.active_custom_fields:
+            self.fields[custom.form_field_name] = self._custom_form_field(custom)
+        self._style_fields()
         self.fields["date_of_birth"].error_messages["invalid"] = DayMonthYearField.default_error_messages["invalid"]
         self.fields["date_of_birth"].error_messages["future"] = DayMonthYearField.default_error_messages["future"]
         if not include_active:
@@ -121,3 +133,80 @@ class StudentForm(BanglaFormMixin, forms.Form):
             if stored:
                 return stored
         return default
+
+    def _custom_form_field(self, custom):
+        label = custom.label_bn
+        if custom.label_en:
+            label = f"{custom.label_bn} ({custom.label_en})"
+        if custom.field_type == CustomStudentField.FieldType.DATE:
+            return DayMonthYearField(label=label, required=custom.is_required)
+        if custom.field_type == CustomStudentField.FieldType.NUMBER:
+            return forms.DecimalField(label=label, required=custom.is_required, max_digits=12, decimal_places=2)
+        if custom.field_type == CustomStudentField.FieldType.CHOICE:
+            choices = [("", "নির্বাচন করুন")] + [(option, option) for option in custom.choices]
+            return forms.ChoiceField(label=label, required=custom.is_required, choices=choices)
+        return forms.CharField(label=label, required=custom.is_required, max_length=255)
+
+    def clean(self):
+        cleaned = super().clean()
+        custom_data = {}
+        for custom in getattr(self, "active_custom_fields", []):
+            value = cleaned.get(custom.form_field_name)
+            if value in (None, ""):
+                continue
+            if custom.field_type == CustomStudentField.FieldType.DATE:
+                custom_data[str(custom.pk)] = value.isoformat()
+            elif custom.field_type == CustomStudentField.FieldType.NUMBER:
+                custom_data[str(custom.pk)] = str(value)
+            else:
+                custom_data[str(custom.pk)] = str(value).strip()
+        cleaned["custom_data"] = custom_data
+        return cleaned
+
+
+def custom_field_initial_values(student):
+    """{form field name: value} for a student's stored custom values."""
+    initial = {}
+    for field in CustomStudentField.objects.filter(is_active=True):
+        raw = (student.custom_data or {}).get(str(field.pk), "")
+        if raw in (None, ""):
+            continue
+        if field.field_type == CustomStudentField.FieldType.DATE:
+            try:
+                initial[field.form_field_name] = date.fromisoformat(str(raw))
+            except ValueError:
+                initial[field.form_field_name] = raw
+        else:
+            initial[field.form_field_name] = raw
+    return initial
+
+
+class StudentFieldRequirementForm(BanglaFormMixin, forms.Form):
+    """Super-admin toggles: which built-in entry fields are mandatory."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        requirements = StudentFieldSetting.requirements()
+        for order, (name, label) in enumerate(StudentFieldSetting.FIELD_LABELS.items()):
+            field = forms.BooleanField(label=label, required=False, initial=requirements.get(name, True))
+            if name in StudentFieldSetting.ALWAYS_REQUIRED:
+                field.disabled = True
+                field.initial = True
+                field.help_text = "সবসময় আবশ্যক।"
+            self.fields[f"required_{name}"] = field
+        self._style_fields()
+
+
+class CustomStudentFieldForm(BanglaFormMixin, forms.ModelForm):
+    class Meta:
+        model = CustomStudentField
+        fields = ["label_bn", "label_en", "field_type", "choices_text", "is_required", "display_order", "is_active"]
+        labels = {
+            "label_bn": "নাম (বাংলা)",
+            "label_en": "নাম (ইংরেজি)",
+            "field_type": "ধরন",
+            "choices_text": "অপশন (প্রতি লাইনে একটি, শুধু পছন্দের ধরনের জন্য)",
+            "is_required": "আবশ্যক",
+            "display_order": "ক্রম",
+            "is_active": "সক্রিয়",
+        }

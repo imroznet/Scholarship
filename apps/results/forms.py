@@ -1,8 +1,41 @@
 from django import forms
 
 from apps.core.forms import BanglaFormMixin
+from apps.examinations.models import Examination
 from apps.results.models import AwardType, Winner
 from apps.students.models import Student
+
+
+class TopSettingsForm(BanglaFormMixin, forms.ModelForm):
+    class Meta:
+        model = Examination
+        fields = ["top_percentage", "top_count"]
+        labels = {
+            "top_percentage": "শীর্ষ শতাংশ (%)",
+            "top_count": "শীর্ষ সংখ্যা (জন)",
+        }
+        help_texts = {
+            "top_percentage": "খালি রাখলে শতাংশের সীমা থাকবে না।",
+            "top_count": "দুটোই দিলে সংখ্যাটি প্রাধান্য পাবে।",
+        }
+
+
+class ZeroWinnerConfirmForm(BanglaFormMixin, forms.Form):
+    student_ids = forms.MultipleChoiceField(
+        label="শিক্ষার্থী নির্বাচন", choices=(), widget=forms.CheckboxSelectMultiple
+    )
+    award_type = forms.ModelChoiceField(
+        label="বৃত্তির ধরন", queryset=AwardType.objects.filter(is_active=True)
+    )
+    scholarship_amount = forms.DecimalField(
+        label="টাকার পরিমাণ", required=False, min_value=0, decimal_places=2, max_digits=10
+    )
+
+    def __init__(self, *args, students, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["student_ids"].choices = [
+            (str(student.pk), f"{student.student_id} — {student.name_bn}") for student in students
+        ]
 
 
 class AwardTypeForm(BanglaFormMixin, forms.ModelForm):

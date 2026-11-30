@@ -3,6 +3,7 @@ from decimal import InvalidOperation
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
+from django.db import models as db_models
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
@@ -11,14 +12,18 @@ from apps.accounts.mixins import SuperAdminRequiredMixin
 from apps.audit.services import log_action
 from apps.core.models import WebsiteSetting
 from apps.examinations.models import Examination
-from apps.results.forms import AwardTypeForm, WinnerForm
+from apps.institutes.models import Institute
+from apps.results.forms import AwardTypeForm, TopSettingsForm, WinnerForm, ZeroWinnerConfirmForm
 from apps.results.models import AwardType, ExamResult, Winner, WinnerAnnouncement
 from apps.results.services import (
     archive_announcement,
     create_winner,
     feature_session_announcement,
+    rank_results,
     save_result,
+    schools_without_winners,
     set_winner_publication,
+    top_cutoff_count,
     unpublish_announcement,
 )
 from apps.sessions.selectors import get_active_session
@@ -203,3 +208,150 @@ class WinnerPrintView(SuperAdminRequiredMixin, View):
             "student", "student__institute", "student__academic_class", "student__category", "award_type", "scholarship_session"
         )
         return render(request, "results/print_winners.html", {"winners": winners, "page_title": "বিজয়ী তালিকা"})
+
+
+class ResultRankView(SuperAdminRequiredMixin, View):
+    """Overall + per-school rank lists for one examination (one class)."""
+
+    def _exam(self, exam_id):
+        return get_object_or_404(
+            Examination.objects.select_related("academic_class", "scholarship_session"),
+            pk=exam_id,
+        )
+
+    def get(self, request, exam_id):
+        exam = self._exam(exam_id)
+        ranked = rank_results(exam)
+        cutoff = top_cutoff_count(exam, len(ranked))
+        top = ranked[:cutoff] if cutoff is not None else []
+        by_school = {}
+        for row in ranked:
+            by_school.setdefault(row["result"].student.institute, []).append(row)
+        return render(
+            request,
+            "results/ranks.html",
+            {
+                "exam": exam,
+                "ranked": ranked,
+                "top": top,
+                "cutoff": cutoff,
+                "by_school": by_school,
+                "form": TopSettingsForm(instance=exam),
+                "page_title": "র‍্যাঙ্ক তালিকা",
+            },
+        )
+
+    def post(self, request, exam_id):
+        exam = self._exam(exam_id)
+        form = TopSettingsForm(request.POST, instance=exam)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "শীর্ষ সীমা সংরক্ষণ হয়েছে।")
+        else:
+            messages.error(request, "শীর্ষ সীমা সঠিক নয়।")
+        return redirect("results:ranks", exam_id=exam.pk)
+
+
+class ZeroWinnerSchoolsView(SuperAdminRequiredMixin, View):
+    """Institutes in the active session with no winner in any class."""
+
+    def get(self, request):
+        session = get_active_session()
+        institutes = schools_without_winners(session) if session is not None else []
+        counts = {}
+        if session is not None:
+            for row in (
+                Student.objects.filter(scholarship_session=session)
+                .values("institute_id")
+                .annotate(total=db_models.Count("id"))
+            ):
+                counts[row["institute_id"]] = row["total"]
+        rows = [(institute, counts.get(institute.pk, 0)) for institute in institutes]
+        return render(
+            request,
+            "results/no_winners.html",
+            {"session": session, "rows": rows, "page_title": "বৃত্তি না পাওয়া প্রতিষ্ঠান"},
+        )
+
+
+class ZeroWinnerSchoolView(SuperAdminRequiredMixin, View):
+    """Pick students from a zero-winner school and confirm their scholarship."""
+
+    def _sections(self, session, institute):
+        sections = []
+        students = []
+        exams = Examination.objects.filter(scholarship_session=session).select_related(
+            "academic_class"
+        )
+        for exam in exams:
+            rows = [
+                row
+                for row in rank_results(exam)
+                if row["result"].student.institute_id == institute.pk
+            ]
+            if rows:
+                sections.append((exam, rows))
+                students.extend(row["result"].student for row in rows)
+        return sections, students
+
+    def get(self, request, institute_id):
+        session = get_active_session()
+        institute = get_object_or_404(Institute, pk=institute_id)
+        sections, students = self._sections(session, institute) if session is not None else ([], [])
+        return render(
+            request,
+            "results/no_winner_school.html",
+            {
+                "session": session,
+                "institute": institute,
+                "sections": sections,
+                "form": ZeroWinnerConfirmForm(students=students),
+                "page_title": institute.name_bn,
+            },
+        )
+
+    def post(self, request, institute_id):
+        session = get_active_session()
+        institute = get_object_or_404(Institute, pk=institute_id)
+        sections, students = self._sections(session, institute) if session is not None else ([], [])
+        by_pk = {student.pk: student for student in students}
+        rank_by_pk = {
+            row["result"].student_id: row for _exam, rows in sections for row in rows
+        }
+        form = ZeroWinnerConfirmForm(request.POST, students=students)
+        if not form.is_valid():
+            messages.error(request, "নির্বাচন সঠিক নয়।")
+            return redirect("results:no_winner_school", institute_id=institute.pk)
+        created = []
+        skipped = []
+        for raw_pk in form.cleaned_data["student_ids"]:
+            student = by_pk.get(int(raw_pk))
+            if student is None:
+                continue
+            if Winner.objects.filter(student=student, scholarship_session=session).exists():
+                skipped.append(student.student_id)
+                continue
+            row = rank_by_pk.get(student.pk)
+            try:
+                create_winner(
+                    student=student,
+                    award_type=form.cleaned_data["award_type"],
+                    position=row["overall_rank"] if row else None,
+                    amount=form.cleaned_data.get("scholarship_amount"),
+                    result=row["result"] if row else None,
+                    actor=request.user,
+                    request=request,
+                )
+            except ValidationError as exc:
+                skipped.append(student.student_id)
+                messages.error(request, " ".join(exc.messages))
+            else:
+                created.append(student.student_id)
+        if created:
+            messages.success(
+                request,
+                f"{len(created)} জন শিক্ষার্থীকে বিজয়ী হিসেবে সংরক্ষণ হয়েছে। এখনো প্রকাশিত হয়নি।",
+            )
+        if skipped:
+            messages.warning(request, f"বাদ পড়েছে: {', '.join(skipped)}")
+        return redirect("results:no_winner_school", institute_id=institute.pk)

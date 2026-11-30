@@ -13,7 +13,6 @@ class WebsiteSettingForm(BanglaFormMixin, forms.ModelForm):
     class Meta:
         model = WebsiteSetting
         fields = [
-            "parent_fields_required",
             "min_student_age",
             "max_student_age",
             "max_photo_mb",
@@ -22,7 +21,6 @@ class WebsiteSettingForm(BanglaFormMixin, forms.ModelForm):
             "students_per_page",
         ]
         labels = {
-            "parent_fields_required": "অভিভাবকের তথ্য আবশ্যক",
             "min_student_age": "সর্বনিম্ন বয়স",
             "max_student_age": "সর্বোচ্চ বয়স",
             "max_photo_mb": "ছবির সর্বোচ্চ আকার (এমবি)",

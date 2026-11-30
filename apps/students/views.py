@@ -12,7 +12,13 @@ from apps.core.uploads import process_image
 from apps.institutes.models import Category, Institute
 from apps.sessions.models import ScholarshipSession
 from apps.sessions.selectors import get_active_session
-from apps.students.forms import StudentForm
+from apps.students.forms import (
+    CustomStudentFieldForm,
+    StudentFieldRequirementForm,
+    StudentForm,
+    custom_field_initial_values,
+)
+from apps.students.models import CustomStudentField, StudentFieldSetting
 from apps.students.models import Student
 from apps.students.queries import filtered_students
 from apps.students.services import (
@@ -93,7 +99,8 @@ class StudentCreateView(StaffRequiredMixin, View):
                 photo_error = exc
         if form.is_valid() and photo_error is None:
             path = stashed_image_path(request)
-            if not path:
+            photo_required = StudentFieldSetting.requirements().get("photo", False)
+            if not path and photo_required:
                 form.add_error("photo", "শিক্ষার্থীর ছবি আবশ্যক।")
             else:
                 cleaned = form.cleaned_data
@@ -110,7 +117,7 @@ class StudentCreateView(StaffRequiredMixin, View):
                 try:
                     student = register_student(
                         actor=request.user,
-                        photo=read_stashed_image(path),
+                        photo=read_stashed_image(path) if path else None,
                         cleaned=cleaned,
                         request=request,
                     )
@@ -175,7 +182,7 @@ class StudentUpdateView(StaffRequiredMixin, View):
         )
 
     def _initial(self, student):
-        return {
+        initial = {
             "name_bn": student.name_bn,
             "name_en": student.name_en,
             "date_of_birth": student.date_of_birth,
@@ -192,6 +199,8 @@ class StudentUpdateView(StaffRequiredMixin, View):
             "academic_class": student.academic_class_id,
             "is_active": student.is_active,
         }
+        initial.update(custom_field_initial_values(student))
+        return initial
 
     def _context(self, request, student, form, warnings=None):
         return {
@@ -296,3 +305,58 @@ class StudentRestoreView(SuperAdminRequiredMixin, View):
         restore_student(student=student, actor=request.user, request=request)
         messages.success(request, "শিক্ষার্থীর রেকর্ড ফিরিয়ে আনা হয়েছে।")
         return redirect("students:detail", pk=student.pk)
+
+
+class StudentFieldSettingsView(SuperAdminRequiredMixin, View):
+    """Super-admin page: per-field mandatory switches + custom fields."""
+
+    template_name = "students/field_settings.html"
+
+    def _context(self, request, requirement_form=None, custom_form=None):
+        return {
+            "requirement_form": requirement_form or StudentFieldRequirementForm(),
+            "custom_form": custom_form or CustomStudentFieldForm(),
+            "custom_fields": CustomStudentField.objects.all().order_by("display_order", "label_bn"),
+            "page_title": "শিক্ষার্থী এন্ট্রি সেটিংস",
+        }
+
+    def get(self, request):
+        return render(request, self.template_name, self._context(request))
+
+    def post(self, request):
+        action = request.POST.get("action")
+        if action == "requirements":
+            form = StudentFieldRequirementForm(request.POST)
+            if form.is_valid():
+                for name in StudentFieldSetting.FIELD_LABELS:
+                    if name in StudentFieldSetting.ALWAYS_REQUIRED:
+                        required = True
+                    else:
+                        required = bool(form.cleaned_data.get(f"required_{name}"))
+                    StudentFieldSetting.objects.update_or_create(
+                        field_name=name, defaults={"is_required": required}
+                    )
+                messages.success(request, "শিক্ষার্থী এন্ট্রির আবশ্যক ঘর হালনাগাদ হয়েছে।")
+                return redirect("students:field_settings")
+            return render(request, self.template_name, self._context(request, requirement_form=form))
+        if action == "custom_create":
+            form = CustomStudentFieldForm(request.POST)
+            if form.is_valid():
+                form.save()
+                messages.success(request, "নতুন ঘর যোগ হয়েছে।")
+                return redirect("students:field_settings")
+            return render(request, self.template_name, self._context(request, custom_form=form))
+        if action == "custom_delete":
+            field = get_object_or_404(CustomStudentField, pk=request.POST.get("field_id"))
+            field.delete()
+            messages.success(
+                request, "ঘরটি মুছে ফেলা হয়েছে। আগের শিক্ষার্থীদের সংরক্ষিত মান রয়ে গেছে।"
+            )
+            return redirect("students:field_settings")
+        if action == "custom_toggle":
+            field = get_object_or_404(CustomStudentField, pk=request.POST.get("field_id"))
+            field.is_active = not field.is_active
+            field.save(update_fields=["is_active", "updated_at"])
+            messages.success(request, "ঘরের অবস্থা হালনাগাদ হয়েছে।")
+            return redirect("students:field_settings")
+        return redirect("students:field_settings")

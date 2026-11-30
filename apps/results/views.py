@@ -280,7 +280,8 @@ class ZeroWinnerSchoolsView(SuperAdminRequiredMixin, View):
         counts = {}
         if session is not None:
             for row in (
-                Student.objects.filter(scholarship_session=session)
+                Student.objects.alive()
+                .filter(scholarship_session=session)
                 .values("institute_id")
                 .annotate(total=db_models.Count("id"))
             ):

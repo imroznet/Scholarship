@@ -161,3 +161,19 @@ class ResultRankingTests(ScholarshipTestCase):
         self.assertEqual(
             Winner.objects.filter(student=self.s2, scholarship_session=self.session).count(), 1
         )
+
+    def test_zero_winner_counts_exclude_deleted_students(self):
+        self._four_results()
+        self.s2.soft_delete()
+        self.login("admin")
+        response = self.client.get(reverse("results:no_winners"))
+        self.assertEqual(response.status_code, 200)
+        rows = {institute.pk: count for institute, count in response.context["rows"]}
+        self.assertEqual(rows[self.institute.pk], 2)
+        self.assertEqual(rows[self.institute_b.pk], 1)
+
+    def test_zero_winner_list_excludes_institute_with_only_deleted_students(self):
+        self._four_results()
+        self.s2.soft_delete()
+        self.s3.soft_delete()
+        self.assertEqual(list(schools_without_winners(self.session)), [self.institute])

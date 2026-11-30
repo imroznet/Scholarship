@@ -11,8 +11,10 @@ class NoticeForm(BanglaFormMixin, forms.ModelForm):
         fields = [
             "scholarship_session",
             "title_bn",
+            "title_en",
             "slug",
             "content_bn",
+            "content_en",
             "published_at",
             "expires_at",
             "is_featured",
@@ -21,8 +23,10 @@ class NoticeForm(BanglaFormMixin, forms.ModelForm):
         labels = {
             "scholarship_session": "সেশন",
             "title_bn": "শিরোনাম",
+            "title_en": "শিরোনাম (ইংরেজি)",
             "slug": "স্লাগ",
             "content_bn": "বিবরণ",
+            "content_en": "বিবরণ (ইংরেজি)",
             "published_at": "প্রকাশের সময়",
             "expires_at": "মেয়াদ শেষ",
             "is_featured": "গুরুত্বপূর্ণ",

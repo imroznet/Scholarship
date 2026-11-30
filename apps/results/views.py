@@ -8,7 +8,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 
-from apps.accounts.mixins import SuperAdminRequiredMixin
+from apps.accounts.mixins import StaffRequiredMixin, SuperAdminRequiredMixin
 from apps.audit.services import log_action
 from apps.core.models import WebsiteSetting
 from apps.examinations.models import Examination
@@ -30,13 +30,13 @@ from apps.sessions.selectors import get_active_session
 from apps.students.models import Student
 
 
-class ResultHomeView(SuperAdminRequiredMixin, View):
+class ResultHomeView(StaffRequiredMixin, View):
     def get(self, request):
         exams = Examination.objects.select_related("scholarship_session", "academic_class")
         return render(request, "results/home.html", {"exams": exams, "page_title": "ফলাফল ব্যবস্থাপনা"})
 
 
-class ResultEntryView(SuperAdminRequiredMixin, View):
+class ResultEntryView(StaffRequiredMixin, View):
     def _exam(self, exam_id):
         return get_object_or_404(
             Examination.objects.select_related("academic_class", "scholarship_session"),
@@ -51,10 +51,13 @@ class ResultEntryView(SuperAdminRequiredMixin, View):
         ).select_related("institute").order_by("student_id")
         paginator = Paginator(students, WebsiteSetting.load().students_per_page)
         page = paginator.get_page(request.GET.get("page") or 1)
-        existing = {
-            result.student_id: result
-            for result in ExamResult.objects.filter(examination=exam, student_id__in=[student.pk for student in page])
-        }
+        existing_query = ExamResult.objects.filter(
+            examination=exam, student_id__in=[student.pk for student in page]
+        ).select_related("entered_by")
+        if not request.user.is_super_admin:
+            # Operators see only their own entries; other rows look blank.
+            existing_query = existing_query.filter(entered_by=request.user)
+        existing = {result.student_id: result for result in existing_query}
         for student in page:
             student.result_row = existing.get(student.pk)
         return page
@@ -78,15 +81,31 @@ class ResultEntryView(SuperAdminRequiredMixin, View):
                 academic_class=exam.academic_class,
             )
         }
+        is_operator = not request.user.is_super_admin
+        existing = {
+            result.student_id: result
+            for result in ExamResult.objects.filter(examination=exam, student_id__in=list(allowed))
+        }
         try:
             with transaction.atomic():
                 for pk, student in allowed.items():
                     raw_marks = (request.POST.get(f"marks-{pk}") or "").strip()
                     if raw_marks == "":
                         continue
+                    if is_operator:
+                        row = existing.get(pk)
+                        if row is not None and row.status == ExamResult.Status.APPROVED:
+                            # Approved rows are read-only for operators; re-saving
+                            # must not silently un-approve them.
+                            continue
+                        if row is not None and row.entered_by_id != request.user.pk:
+                            raise ValidationError("অন্যের দেওয়া ফলাফল পরিবর্তন করা যাবে না।")
                     status = request.POST.get(f"status-{pk}") or ExamResult.Status.DRAFT
                     if status not in ExamResult.Status.values:
                         raise ValidationError("অবৈধ ফলাফল অবস্থা।")
+                    if is_operator:
+                        # Operators can only save drafts; approval is the admin's job.
+                        status = ExamResult.Status.DRAFT
                     position_raw = (request.POST.get(f"position-{pk}") or "").strip()
                     position = int(position_raw) if position_raw.isdigit() else None
                     save_result(

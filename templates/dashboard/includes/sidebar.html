@@ -20,25 +20,39 @@
   </div>
   <nav class="space-y-1 px-3 pb-8" aria-label="ড্যাশবোর্ড মেনু">
     <a class="nav-link {% if request.resolver_match.namespace == 'dashboard' %}nav-link-active{% endif %}" href="{% url 'dashboard:home' %}">ড্যাশবোর্ড</a>
+
+    <p class="px-3 pt-4 text-sm font-semibold text-pine-100">শিক্ষার্থী</p>
     <a class="nav-link {% if request.resolver_match.namespace == 'students' %}nav-link-active{% endif %}" href="{% url 'students:list' %}">শিক্ষার্থী ব্যবস্থাপনা</a>
     {% if request.user.is_super_admin %}
+      <a class="nav-link" href="{% url 'verification:list' %}">আবেদন যাচাই</a>
+    {% endif %}
+
+    <p class="px-3 pt-4 text-sm font-semibold text-pine-100">পরীক্ষা ও ফলাফল</p>
+    <a class="nav-link {% if request.resolver_match.namespace == 'results' %}nav-link-active{% endif %}" href="{% url 'results:home' %}">ফলাফল ব্যবস্থাপনা</a>
+    {% if request.user.is_super_admin %}
+      <a class="nav-link" href="{% url 'examinations:list' %}">পরীক্ষা ব্যবস্থাপনা</a>
+      <a class="nav-link {% if request.resolver_match.namespace == 'winners' %}nav-link-active{% endif %}" href="{% url 'winners:list' %}">বিজয়ী ও সার্টিফিকেট</a>
+      <a class="nav-link" href="{% url 'schedules:list' %}">সময়সূচি ব্যবস্থাপনা</a>
+    {% endif %}
+
+    {% if request.user.is_super_admin %}
+      <p class="px-3 pt-4 text-sm font-semibold text-pine-100">বিষয়বস্তু</p>
       <a class="nav-link {% if request.resolver_match.namespace == 'branding' %}nav-link-active{% endif %}" href="{% url 'branding:manage' %}">স্কলারশিপ পরিচিতি ও ব্র্যান্ডিং</a>
+      <a class="nav-link" href="{% url 'notices:list' %}">নোটিশ</a>
+
+      <p class="px-3 pt-4 text-sm font-semibold text-pine-100">কাঠামো</p>
       <a class="nav-link {% if request.resolver_match.namespace == 'sessions' %}nav-link-active{% endif %}" href="{% url 'sessions:list' %}">স্কলারশিপ সেশন</a>
       <a class="nav-link {% if request.resolver_match.namespace == 'institutes' and request.resolver_match.url_name == 'list' %}nav-link-active{% endif %}" href="{% url 'institutes:list' %}">শিক্ষা প্রতিষ্ঠান</a>
       <a class="nav-link" href="{% url 'institutes:categories' %}">বিভাগ ব্যবস্থাপনা</a>
       <a class="nav-link" href="{% url 'academics:classes' %}">শ্রেণি ব্যবস্থাপনা</a>
       <a class="nav-link" href="{% url 'academics:registration' %}">নিবন্ধন নিয়ন্ত্রণ</a>
-      <a class="nav-link" href="{% url 'verification:list' %}">আবেদন যাচাই</a>
-      <a class="nav-link" href="{% url 'schedules:list' %}">সময়সূচি ব্যবস্থাপনা</a>
-      <a class="nav-link" href="{% url 'examinations:list' %}">পরীক্ষা ব্যবস্থাপনা</a>
-      <a class="nav-link" href="{% url 'results:home' %}">ফলাফল ব্যবস্থাপনা</a>
-      <a class="nav-link" href="{% url 'winners:list' %}">বিজয়ী ব্যবস্থাপনা</a>
-      <a class="nav-link" href="{% url 'winners:list' %}">সার্টিফিকেট</a>
-      <a class="nav-link" href="{% url 'notices:list' %}">নোটিশ</a>
+
+      <p class="px-3 pt-4 text-sm font-semibold text-pine-100">প্রশাসন</p>
       <a class="nav-link" href="{% url 'users:list' %}">অ্যাডমিন ব্যবস্থাপনা</a>
       <a class="nav-link" href="{% url 'audit:list' %}">কার্যক্রম লগ</a>
       <a class="nav-link" href="{% url 'settings:manage' %}">সেটিংস</a>
     {% endif %}
+
     <a class="nav-link" href="{% url 'reports:index' %}">রিপোর্ট ও এক্সপোর্ট</a>
     <a class="nav-link" href="{% url 'accounts:password' %}">পাসওয়ার্ড</a>
     <a class="nav-link" href="{% url 'public:home' %}">পাবলিক সাইট</a>

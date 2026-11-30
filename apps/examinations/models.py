@@ -21,6 +21,7 @@ class Examination(TimeStampedModel):
         related_name="examinations",
     )
     name_bn = models.CharField(max_length=255)
+    name_en = models.CharField(max_length=255, blank=True)
     exam_date = models.DateField()
     start_time = models.TimeField()
     end_time = models.TimeField()

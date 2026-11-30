@@ -1,0 +1,184 @@
+# Translations for the public site (Bangla source strings -> English).
+# Content fields (names, descriptions, notices) are NOT translated here:
+# blank English falls back to Bangla and the owner fills English in.
+msgid ""
+msgstr ""
+"Project-Id-Version: Scholarship\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "অনলাইন আবেদন গ্রহণ করা হয় না। নির্ধারিত পদ্ধতিতে আবেদন করতে হয়।"
+msgstr "Online applications are not accepted. Apply through the prescribed method."
+
+msgid "অনলাইন আবেদন গ্রহণ করা হয় না। শিক্ষার্থীরা ওয়েবসাইটে নিবন্ধন ফরম পাঠাতে পারবেন না। আবেদন নির্ধারিত পদ্ধতিতে জমা দিতে হয় এবং অনুমোদিত ব্যবহারকারী তথ্য সংরক্ষণ করেন।"
+msgstr "Online applications are not accepted. Students cannot submit a registration form on the website. Applications must be submitted through the prescribed method, and an authorised user records the information."
+
+msgid "অবস্থান"
+msgstr "Position"
+
+msgid "আনন্দের সাথে ঘোষণা করা হচ্ছে"
+msgstr "We are delighted to announce"
+
+msgid "আবেদন প্রক্রিয়া"
+msgstr "Application Process"
+
+msgid "আবেদন প্রক্রিয়ার বিস্তারিত শীঘ্রই যোগ করা হবে।"
+msgstr "Details of the application process will be added soon."
+
+msgid "ইমেইল:"
+msgstr "Email:"
+
+msgid "উদ্দেশ্য"
+msgstr "Objectives"
+
+msgid "এই মুহূর্তে কোনো সক্রিয় বিজয়ী ঘোষণা নেই।"
+msgstr "There is no active winner announcement at the moment."
+
+msgid "এখন কোনো প্রকাশিত নোটিশ নেই।"
+msgstr "There are no published notices right now."
+
+msgid "এখনো কোনো বিজয়ী প্রকাশ করা হয়নি।"
+msgstr "No winners have been published yet."
+
+msgid "কোনো প্রকাশিত নোটিশ নেই।"
+msgstr "There are no published notices."
+
+msgid "গুরুত্বপূর্ণ"
+msgstr "Featured"
+
+msgid "ঘণ্টা"
+msgstr "Hours"
+
+msgid "ঘোষণা"
+msgstr "Announcement"
+
+msgid "তথ্য শীঘ্রই যোগ করা হবে।"
+msgstr "Information will be added soon."
+
+msgid "তারিখ:"
+msgstr "Date:"
+
+msgid "দিন"
+msgstr "Days"
+
+msgid "দ্রুত লিঙ্ক"
+msgstr "Quick Links"
+
+msgid "নোটিশ"
+msgstr "Notices"
+
+msgid "পরিচিতি"
+msgstr "About"
+
+msgid "পরীক্ষার তথ্য"
+msgstr "Examination Information"
+
+msgid "প্রকাশিত বিজয়ী"
+msgstr "Published Winners"
+
+msgid "প্রকাশিত বিজয়ী এখনো নেই।"
+msgstr "No published winners yet."
+
+msgid "প্রচ্ছদ"
+msgstr "Home"
+
+msgid "ফোন:"
+msgstr "Phone:"
+
+msgid "বর্তমান পর্যায়"
+msgstr "Current Stage"
+
+msgid "বর্তমান পর্যায়:"
+msgstr "Current Stage:"
+
+msgid "বর্তমানে কোনো সক্রিয় স্কলারশিপ সেশন নেই।"
+msgstr "There is no active scholarship session right now."
+
+msgid "বাকি সময়"
+msgstr "Time Remaining"
+
+msgid "বিজয়ী"
+msgstr "Winners"
+
+msgid "বিজয়ী ঘোষণা"
+msgstr "Winner Announcement"
+
+msgid "বিজয়ীদের তালিকা"
+msgstr "List of Winners"
+
+msgid "বিভাগ:"
+msgstr "Category:"
+
+msgid "মিনিট"
+msgstr "Minutes"
+
+msgid "মূল ওয়েবসাইটে প্রবেশ করুন"
+msgstr "Enter the Main Website"
+
+msgid "মূল বিষয়বস্তু"
+msgstr "Main Content"
+
+msgid "মেনু"
+msgstr "Menu"
+
+msgid "যোগাযোগ"
+msgstr "Contact"
+
+msgid "যোগাযোগের তথ্য এখনো যোগ করা হয়নি।"
+msgstr "Contact information has not been added yet."
+
+msgid "যোগ্যতা"
+msgstr "Eligibility"
+
+msgid "লক্ষ্য তারিখ ও সময়:"
+msgstr "Target date and time:"
+
+msgid "শ্রেণি:"
+msgstr "Class:"
+
+msgid "সংযুক্তি দেখুন"
+msgstr "View Attachment"
+
+msgid "সব নোটিশ"
+msgstr "All Notices"
+
+msgid "সব বিজয়ী"
+msgstr "All Winners"
+
+msgid "সময় গণনা করা যাচ্ছে না।"
+msgstr "The countdown cannot be calculated."
+
+msgid "সময়সীমা শেষ হয়েছে। পরবর্তী ঘোষণার জন্য অপেক্ষা করুন।"
+msgstr "The deadline has passed. Please wait for the next announcement."
+
+msgid "সময়সূচি"
+msgstr "Schedule"
+
+msgid "সময়সূচি এখনো প্রকাশ করা হয়নি।"
+msgstr "The schedule has not been published yet."
+
+msgid "সেকেন্ড"
+msgstr "Seconds"
+
+msgid "স্কলারশিপ"
+msgstr "Scholarship"
+
+msgid "স্কলারশিপ তথ্য শীঘ্রই প্রকাশ করা হবে"
+msgstr "Scholarship information will be published soon"
+
+msgid "স্থান:"
+msgstr "Venue:"
+
+msgid "স্পনসর:"
+msgstr "Sponsor:"
+
+msgid "স্পনসরের ওয়েবসাইট"
+msgstr "Sponsor's Website"
+
+msgid "প্রধান মেনু"
+msgstr "Main Menu"
+
+msgid "ভাষা"
+msgstr "Language"

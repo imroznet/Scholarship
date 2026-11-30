@@ -1,9 +1,21 @@
 from django import template
+from django.utils import translation
 from django.utils import timezone
 
 from apps.schedules.countdown import split_remaining
 
 register = template.Library()
+
+
+@register.filter
+def localized(bn_value, en_value=None):
+    """Show the English text when the active language is English and it is filled in.
+
+    Blank English always falls back to the Bangla text; English is never invented.
+    """
+    if translation.get_language() == "en" and en_value:
+        return en_value
+    return bn_value
 
 BANGLA_DIGITS = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 MONTHS = [

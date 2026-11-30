@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 urlpatterns = [
+    path("i18n/", include("django.conf.urls.i18n")),
     path("", include("apps.core.public_urls")),
     path("accounts/", include("apps.accounts.urls")),
     path("dashboard/", include("apps.core.dashboard_urls")),

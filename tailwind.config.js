@@ -19,8 +19,8 @@ module.exports = {
         },
       },
       fontFamily: {
-        sans: ["Hind Siliguri", "Inter", "sans-serif"],
-        latin: ["Inter", "Hind Siliguri", "sans-serif"],
+        sans: ["Tiro Bangla", "sans-serif"],
+        latin: ["Tiro Bangla", "sans-serif"],
       },
       boxShadow: {
         card: "0 10px 30px -18px rgba(8, 69, 34, 0.45)",

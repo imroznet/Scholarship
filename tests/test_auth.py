@@ -39,7 +39,6 @@ class AuthenticationTests(ScholarshipTestCase):
             reverse("academics:classes"),
             reverse("verification:list"),
             reverse("schedules:list"),
-            reverse("results:home"),
             reverse("winners:list"),
             reverse("users:list"),
             reverse("audit:list"),
@@ -47,6 +46,9 @@ class AuthenticationTests(ScholarshipTestCase):
         ):
             response = self.client.get(url)
             self.assertEqual(response.status_code, 403, url)
+        # Result entry is open to operators by design (own entries only,
+        # admin approves); rank lists stay super-admin only.
+        self.assertEqual(self.client.get(reverse("results:home")).status_code, 200)
 
     def test_role_flags_follow_the_role_field(self):
         self.operator.is_superuser = True

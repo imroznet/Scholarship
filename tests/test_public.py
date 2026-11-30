@@ -22,10 +22,15 @@ class PublicSiteTests(ScholarshipTestCase):
         self.assertContains(page, "পরীক্ষামূলক স্কলারশিপ শিরোনাম")
         self.assertContains(page, "পরীক্ষামূলক স্পনসর")
         self.assertContains(page, "অনলাইন আবেদন গ্রহণ করা হয় না")
-        self.assertNotContains(page, "<form")
+        # The only form on the public homepage is the language toggle;
+        # there is no public student registration form.
+        self.assertEqual(page.content.decode().count("<form"), 1)
+        self.assertContains(page, 'action="/i18n/setlang/"')
         process = self.client.get(reverse("public:process"))
         self.assertContains(process, "অনলাইন আবেদন গ্রহণ করা হয় না")
-        self.assertNotContains(process, 'type="submit"')
+        # The only submit buttons anywhere on the public site are the
+        # language toggle's বাংলা / EN buttons.
+        self.assertEqual(process.content.decode().count('type="submit"'), 2)
 
     def test_only_published_notices_are_visible(self):
         now = timezone.now()

@@ -9,7 +9,9 @@ class ScheduleForm(BanglaFormMixin, forms.ModelForm):
         model = Schedule
         fields = [
             "title_bn",
+            "title_en",
             "description_bn",
+            "description_en",
             "start_at",
             "end_at",
             "countdown_target",
@@ -18,7 +20,9 @@ class ScheduleForm(BanglaFormMixin, forms.ModelForm):
         ]
         labels = {
             "title_bn": "শিরোনাম",
+            "title_en": "শিরোনাম (ইংরেজি)",
             "description_bn": "বিবরণ",
+            "description_en": "বিবরণ (ইংরেজি)",
             "start_at": "শুরু",
             "end_at": "শেষ",
             "countdown_target": "কাউন্টডাউনের লক্ষ্য সময়",

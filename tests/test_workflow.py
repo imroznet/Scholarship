@@ -168,7 +168,9 @@ class ResultAndWinnerTests(ScholarshipTestCase):
         self.assertEqual(approved.status, ExamResult.Status.APPROVED)
         self.assertEqual(approved.approved_by, self.admin)
         self.login("operator")
-        self.assertEqual(self.client.get(reverse("results:home")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("results:home")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("results:entry", args=[examination.pk])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("results:ranks", args=[examination.pk])).status_code, 403)
 
     def test_winner_publication_is_manual_and_forbidden_to_operators(self):
         student = self.register()

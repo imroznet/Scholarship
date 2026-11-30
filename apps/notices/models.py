@@ -27,8 +27,10 @@ class Notice(TimeStampedModel):
         related_name="notices",
     )
     title_bn = models.CharField(max_length=255)
+    title_en = models.CharField(max_length=255, blank=True)
     slug = models.SlugField(max_length=220, unique=True, allow_unicode=True)
     content_bn = models.TextField()
+    content_en = models.TextField(blank=True)
     attachment = models.FileField(upload_to=notice_attachment_path, blank=True)
     attachment_name = models.CharField(max_length=120, blank=True)
     published_at = models.DateTimeField(null=True, blank=True)

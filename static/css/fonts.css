@@ -1,35 +1,20 @@
+/* Tiro Bangla is the default font for both Bangla and English text.
+   Google Fonts ships Tiro Bangla in Regular 400 and Italic 400 only, so
+   there are no 500/600/700 files; heavier weights render with the
+   browser's synthetic bold. Hind Siliguri files stay in static/fonts/
+   because the certificate PDFs render Bangla from them directly
+   (see settings.BANGLA_FONT_PATH); they are no longer a web font. */
 @font-face {
-  font-family: "Hind Siliguri";
-  src: url("../fonts/HindSiliguri-Regular.ttf") format("truetype");
+  font-family: "Tiro Bangla";
+  src: url("../fonts/TiroBangla-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Hind Siliguri";
-  src: url("../fonts/HindSiliguri-Medium.ttf") format("truetype");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Hind Siliguri";
-  src: url("../fonts/HindSiliguri-SemiBold.ttf") format("truetype");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Hind Siliguri";
-  src: url("../fonts/HindSiliguri-Bold.ttf") format("truetype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: Inter;
-  src: url("../fonts/Inter-Regular.ttf") format("truetype");
+  font-family: "Tiro Bangla";
+  src: url("../fonts/TiroBangla-Italic.ttf") format("truetype");
   font-weight: 400;
-  font-style: normal;
+  font-style: italic;
   font-display: swap;
 }

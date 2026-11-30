@@ -1,10 +1,10 @@
-{% load static scholarship_tags %}
+{% load i18n static scholarship_tags %}
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{% if branding %}{{ branding.name_bn }}{% else %}স্কলারশিপ{% endif %}{% endblock %}</title>
+  <title>{% block title %}{% if branding %}{{ branding.name_bn|localized:branding.name_en }}{% else %}{% trans "স্কলারশিপ" %}{% endif %}{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% if branding and branding.favicon %}
@@ -14,7 +14,7 @@
   {% endif %}
 </head>
 <body class="min-h-screen bg-white font-sans text-slate-900">
-  <a class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2" href="#content">মূল বিষয়বস্তু</a>
+  <a class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2" href="#content">{% trans "মূল বিষয়বস্তু" %}</a>
   {% include "public/includes/header.html" %}
   <main id="content">{% block content %}{% endblock %}</main>
   {% include "public/includes/footer.html" %}

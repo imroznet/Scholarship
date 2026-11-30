@@ -1,18 +1,19 @@
 {% extends "public/base.html" %}
-{% load scholarship_tags static %}
+{% load i18n scholarship_tags static %}
 {% block content %}
+{% trans "স্কলারশিপ তথ্য শীঘ্রই প্রকাশ করা হবে" as no_info %}
 <section class="bg-gradient-to-b from-pine-50 to-white">
   <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 md:grid-cols-[1.4fr_0.8fr] md:py-16">
     <div>
       {% if branding and branding.sponsor_name_bn %}
-        <p class="text-base font-semibold text-pine-800">{{ branding.sponsor_name_bn }}</p>
+        <p class="text-base font-semibold text-pine-800">{{ branding.sponsor_name_bn|localized:branding.sponsor_name_en }}</p>
       {% endif %}
-      <h1 class="mt-2 text-[1.7rem] font-bold leading-tight text-pine-900 sm:text-[2rem] lg:text-[2.625rem]">{{ branding.name_bn|default:"স্কলারশিপ তথ্য শীঘ্রই প্রকাশ করা হবে" }}</h1>
-      {% if branding and branding.name_en %}<p class="mt-3 font-latin text-base text-slate-600">{{ branding.name_en }}</p>{% endif %}
-      {% if branding and branding.description_bn %}<div class="mt-4 text-[17px] leading-8 text-slate-800">{{ branding.description_bn|linebreaksbr }}</div>{% endif %}
+      <h1 class="mt-2 text-[1.7rem] font-bold leading-tight text-pine-900 sm:text-[2rem] lg:text-[2.625rem]">{{ branding.name_bn|localized:branding.name_en|default:no_info }}</h1>
+      {% if branding and branding.name_en and LANGUAGE_CODE != 'en' %}<p class="mt-3 font-latin text-base text-slate-600">{{ branding.name_en }}</p>{% endif %}
+      {% if branding and branding.description_bn|localized:branding.description_en %}<div class="mt-4 text-[17px] leading-8 text-slate-800">{{ branding.description_bn|localized:branding.description_en|linebreaksbr }}</div>{% endif %}
       <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <a class="btn-primary" href="{% url 'public:process' %}">আবেদন প্রক্রিয়া</a>
-        <a class="btn-secondary" href="{% url 'public:schedule' %}">সময়সূচি</a>
+        <a class="btn-primary" href="{% url 'public:process' %}">{% trans "আবেদন প্রক্রিয়া" %}</a>
+        <a class="btn-secondary" href="{% url 'public:schedule' %}">{% trans "সময়সূচি" %}</a>
       </div>
     </div>
     <div class="flex items-center justify-center gap-6 rounded-3xl border border-pine-100 bg-white p-6 shadow-card">
@@ -29,47 +30,47 @@
 </section>
 <div class="mx-auto max-w-6xl space-y-12 px-4 py-10">
   {% if not active_session %}
-    <p class="card text-[17px]">বর্তমানে কোনো সক্রিয় স্কলারশিপ সেশন নেই।</p>
+    <p class="card text-[17px]">{% trans "বর্তমানে কোনো সক্রিয় স্কলারশিপ সেশন নেই।" %}</p>
   {% endif %}
   {% include "public/includes/countdown.html" %}
-  {% if branding and branding.objectives_bn %}
+  {% if branding and branding.objectives_bn|localized:branding.objectives_en %}
     <section>
-      <h2 class="section-title">উদ্দেশ্য</h2>
+      <h2 class="section-title">{% trans "উদ্দেশ্য" %}</h2>
       <ul class="mt-4 grid gap-3 md:grid-cols-2">
-        {% for line in branding.objectives_bn|lines %}
+        {% for line in branding.objectives_bn|localized:branding.objectives_en|lines %}
           <li class="rounded-2xl border border-pine-100 bg-pine-50 px-4 py-4 text-[17px] leading-8">{{ line }}</li>
         {% endfor %}
       </ul>
     </section>
   {% endif %}
-  {% if branding and branding.eligibility_bn %}
+  {% if branding and branding.eligibility_bn|localized:branding.eligibility_en %}
     <section>
-      <h2 class="section-title">যোগ্যতা</h2>
+      <h2 class="section-title">{% trans "যোগ্যতা" %}</h2>
       <ul class="mt-4 list-disc space-y-2 pl-5 text-[17px] leading-8">
-        {% for line in branding.eligibility_bn|lines %}<li>{{ line }}</li>{% endfor %}
+        {% for line in branding.eligibility_bn|localized:branding.eligibility_en|lines %}<li>{{ line }}</li>{% endfor %}
       </ul>
     </section>
   {% endif %}
   <section class="rounded-3xl border border-gold-100 bg-gold-50 px-5 py-6">
-    <h2 class="section-title">আবেদন প্রক্রিয়া</h2>
-    <p class="mt-3 text-[17px] font-semibold leading-8 text-pine-900">অনলাইন আবেদন গ্রহণ করা হয় না। নির্ধারিত পদ্ধতিতে আবেদন করতে হয়।</p>
-    {% if branding and branding.application_process_bn %}
+    <h2 class="section-title">{% trans "আবেদন প্রক্রিয়া" %}</h2>
+    <p class="mt-3 text-[17px] font-semibold leading-8 text-pine-900">{% trans "অনলাইন আবেদন গ্রহণ করা হয় না। নির্ধারিত পদ্ধতিতে আবেদন করতে হয়।" %}</p>
+    {% if branding and branding.application_process_bn|localized:branding.application_process_en %}
       <ol class="mt-4 list-decimal space-y-2 pl-5 text-[17px] leading-8">
-        {% for line in branding.application_process_bn|lines %}<li>{{ line }}</li>{% endfor %}
+        {% for line in branding.application_process_bn|localized:branding.application_process_en|lines %}<li>{{ line }}</li>{% endfor %}
       </ol>
     {% endif %}
   </section>
   {% if exams %}
     <section>
-      <h2 class="section-title">পরীক্ষার তথ্য</h2>
+      <h2 class="section-title">{% trans "পরীক্ষার তথ্য" %}</h2>
       <div class="mt-4 grid gap-4 md:grid-cols-2">
         {% for exam in exams %}
           <article class="card">
-            <h3 class="text-xl font-bold text-pine-900">{{ exam.name_bn }}</h3>
-            <p class="mt-2 text-base">শ্রেণি: {{ exam.academic_class.name_bn }}</p>
-            <p class="text-base">তারিখ: {{ exam.exam_date|bangla_date }}</p>
+            <h3 class="text-xl font-bold text-pine-900">{{ exam.name_bn|localized:exam.name_en }}</h3>
+            <p class="mt-2 text-base">{% trans "শ্রেণি:" %} {{ exam.academic_class.name_bn|localized:exam.academic_class.name_en }}</p>
+            <p class="text-base">{% trans "তারিখ:" %} {{ exam.exam_date|bangla_date }}</p>
             <p class="font-latin text-base">{{ exam.start_time|time:"H:i" }} – {{ exam.end_time|time:"H:i" }}</p>
-            <p class="text-base">স্থান: {{ exam.venue }}</p>
+            <p class="text-base">{% trans "স্থান:" %} {{ exam.venue }}</p>
           </article>
         {% endfor %}
       </div>
@@ -77,30 +78,30 @@
   {% endif %}
   <section>
     <div class="flex flex-wrap items-end justify-between gap-3">
-      <h2 class="section-title">নোটিশ</h2>
-      <a class="min-h-11 text-base font-semibold text-pine-800 underline" href="{% url 'public:notices' %}">সব নোটিশ</a>
+      <h2 class="section-title">{% trans "নোটিশ" %}</h2>
+      <a class="min-h-11 text-base font-semibold text-pine-800 underline" href="{% url 'public:notices' %}">{% trans "সব নোটিশ" %}</a>
     </div>
     <div class="mt-4 space-y-3">
       {% for notice in notices %}
         <a class="card block hover:border-pine-700" href="{% url 'public:notice_detail' notice.slug %}">
-          <p class="text-xl font-semibold text-pine-900">{{ notice.title_bn }}</p>
+          <p class="text-xl font-semibold text-pine-900">{{ notice.title_bn|localized:notice.title_en }}</p>
           <p class="mt-1 text-[15px] text-slate-600">{{ notice.published_at|bangla_date }}</p>
         </a>
       {% empty %}
-        <p class="text-[17px] text-slate-700">এখন কোনো প্রকাশিত নোটিশ নেই।</p>
+        <p class="text-[17px] text-slate-700">{% trans "এখন কোনো প্রকাশিত নোটিশ নেই।" %}</p>
       {% endfor %}
     </div>
   </section>
   <section>
     <div class="flex flex-wrap items-end justify-between gap-3">
-      <h2 class="section-title">প্রকাশিত বিজয়ী</h2>
-      <a class="min-h-11 text-base font-semibold text-pine-800 underline" href="{% url 'public:winners' %}">সব বিজয়ী</a>
+      <h2 class="section-title">{% trans "প্রকাশিত বিজয়ী" %}</h2>
+      <a class="min-h-11 text-base font-semibold text-pine-800 underline" href="{% url 'public:winners' %}">{% trans "সব বিজয়ী" %}</a>
     </div>
     <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {% for winner in winners %}
         {% include "public/includes/winner_card.html" %}
       {% empty %}
-        <p class="text-[17px] text-slate-700">এখনো কোনো বিজয়ী প্রকাশ করা হয়নি।</p>
+        <p class="text-[17px] text-slate-700">{% trans "এখনো কোনো বিজয়ী প্রকাশ করা হয়নি।" %}</p>
       {% endfor %}
     </div>
   </section>
